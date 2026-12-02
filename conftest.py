@@ -7,7 +7,7 @@ from api.group_api import GroupApi
 from api.api_client import ApiClient
 from api.generic_api import GenericApi
 from api.task_api import TaskApi
-
+from api.coins_transaction_api import CoinTransactionApi
 
 #factory
 from tests.factories.user_factory import (
@@ -17,6 +17,7 @@ from tests.factories.user_factory import (
     )
 from tests.factories.group_factory import build_group_data
 from tests.factories.task_factory import build_task_data
+from tests.factories.coins_transaction_factory import build_coin_transaction_data
 
 #Models
 from models.user import User
@@ -148,3 +149,31 @@ def create_task(task_api: TaskApi, create_group):
 
     for task_id in created_idx:
         task_api.delete_task(task_id)
+
+
+
+# Coins
+@pytest.fixture
+def coin_transaction_api(generic_api_factory) -> CoinTransactionApi:
+    page_generic_api = generic_api_factory(endpoint="coin-transactions", model=Page)
+    return CoinTransactionApi(page_generic_api=page_generic_api)
+
+
+@pytest.fixture
+def create_coin_transaction(coin_transaction_api: CoinTransactionApi, create_user):
+    def _create(student_id: int | None = None, **overrides):
+        if student_id is None:
+            student = create_user("STUDENT")
+            student_id = student.id
+
+        transaction_data = build_coin_transaction_data(student_id=student_id, **overrides)  # type: ignore
+        api_result = coin_transaction_api.add_coins(transaction_data)
+
+        assert api_result.response.status_code == 201, (
+            f"Status: {api_result.response.status_code}\n"
+            f"Response: {api_result.response.text}\n"
+            f"Request data: {transaction_data}"
+        )
+        return transaction_data
+
+    return _create

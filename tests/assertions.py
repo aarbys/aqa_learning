@@ -102,3 +102,13 @@ def assert_field_equal(model, field_name: str, expected_value) -> None:
     actual_value = getattr(model, field_name)
     assert actual_value == expected_value, \
         f"Field: {field_name}\nexpected: {expected_value}\nactual: {actual_value}"
+
+
+
+
+def assert_user_in_full_name(user, full_name: str) -> None:
+    assert user.last_name in full_name and user.first_name in full_name, (
+        f"Incorrect full name.\n"
+        f"Expected to contain: {user.last_name} {user.first_name}\n"
+        f"Actual: {full_name}"
+    )
