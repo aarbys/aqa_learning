@@ -54,22 +54,22 @@ def test_update_person_data(changed_field, new_value_factory, create_user, user_
 @pytest.mark.parametrize(
     'field, value, expected_message',
     [
-        ('login', None, 'Login cannot be empty')
-        ,('login', ' ', 'Login cannot be empty')
+        ('login', None, 'Логин не может быть пустым')
+        ,('login', ' ', 'Логин не может быть пустым')
         
-        ,('password', None, 'rawpassword cannot be null')
+        ,('password', None, 'пароль не может быть пустым')
         
-        ,('first_name', ' ', 'First name cannot be empty')
-        ,('first_name', None, 'First name cannot be empty')
+        ,('first_name', ' ', 'имя не может быть пустым')
+        ,('first_name', None, 'имя cannot be empty')
         
-        ,('last_name', ' ', 'Last name cannot be empty')
-        ,('last_name', None, 'Last name cannot be empty')
+        ,('last_name', ' ', 'фамилия не может быть пустой')
+        ,('last_name', None, 'фамилия не может быть пустой')
         
-        ,('email', ' ', 'email cannot be empty')
-        ,('email', None, 'email cannot be empty')
+        ,('email', ' ', 'адрес не может быть пустой')
+        ,('email', None, 'адрес не может быть пустой')
         
-        ,('date_of_birth' , None, 'birth date cannot be empty')
-        ,('date_of_birth' , ' ', 'birth date cannot be empty')
+        ,('date_of_birth' , None, 'дата рождения не может быть пустой')
+        ,('date_of_birth' , ' ', 'дата рождения не может быть пустой')
     ],
 )
 def test_update_user_with_empty_values(field, value, expected_message, create_user,user_api:UserApi):

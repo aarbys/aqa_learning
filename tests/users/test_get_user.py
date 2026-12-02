@@ -26,8 +26,8 @@ def test_get_valid_person(create_user, user_api: UserApi):
             "user_id, excepted_status",
     [
         (-1,404),
-        (1000,404),
-        ("123",404),
+        (100000000,404),
+        ("123",400),
     ]
 
 )

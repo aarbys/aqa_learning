@@ -21,7 +21,7 @@ import pytest
         (
             { # Correct person
             "login": "User1",
-            "password": 'aboba',
+            "password": '!aboba22231321321',
             'role': "ADMIN",
             'first_name': "Aboba",
             'last_name': "Aboba",
@@ -36,6 +36,7 @@ import pytest
 def test_create_user_positive(user_data, user_api: UserApi):
     
     api_result = user_api.create_user(user_data)
+
     expected_user = User(**user_data)
     assert_status(
         status_code=api_result.response.status_code,
@@ -49,28 +50,25 @@ def test_create_user_positive(user_data, user_api: UserApi):
     assert_valid_id(api_result.data.id)
     
 
-
-
-
 @pytest.mark.parametrize(
     'field, value, expected_message',
     [
-        ('login', None, 'Login cannot be empty')
-        ,('login', ' ', 'Login cannot be empty')
+        ('login', None, 'Логин не может быть пустым')
+        ,('login', ' ', 'Логин не может быть пустым')
         
-        ,('password', None, 'rawpassword cannot be null')
+        ,('password', None, 'Пароль не может быть пустым')
         
-        ,('first_name', ' ', 'First name cannot be empty')
-        ,('first_name', None, 'First name cannot be empty')
+        ,('first_name', ' ', 'Имя не может быть пустым')
+        ,('first_name', None, 'Имя не может быть пустым')
         
-        ,('last_name', ' ', 'Last name cannot be empty')
-        ,('last_name', None, 'Last name cannot be empty')
+        ,('last_name', ' ', 'Фамилия не может быть пустой')
+        ,('last_name', None, 'Фамилия не может быть пустой')
         
-        ,('email', ' ', 'email cannot be empty')
-        ,('email', None, 'email cannot be empty')
+        ,('email', ' ', 'Электронная почта обязательна')
+        ,('email', None, 'Электронная почта обязательна')
         
-        ,('date_of_birth' , None, 'birth date cannot be empty')
-        ,('date_of_birth' , ' ', 'birth date cannot be empty')
+        ,('date_of_birth' , None, 'Дата рождения обязательна')
+        ,('date_of_birth' , ' ', 'Дата рождения обязательна')
     ],
 )
 def test_create_user_with_empty_values(field, value, expected_message ,user_api:UserApi):
@@ -79,7 +77,7 @@ def test_create_user_with_empty_values(field, value, expected_message ,user_api:
     
     user_data[field] = value
     api_result = user_api.create_user(user_data)
-
+    print(f"api result = {api_result.response.text}")
     assert_status(
         status_code=api_result.response.status_code,
         expected_status_code=400
@@ -87,7 +85,7 @@ def test_create_user_with_empty_values(field, value, expected_message ,user_api:
     error = api_result.response.json()["code"]
     msg = api_result.response.json()["message"]
     
-    assert_error_type(error_type=error,expected_error_type='ERROR')
+    assert_error_type(error_type=error,expected_error_type='VALIDATION_ERROR')
     assert_message(expected_message=expected_message,
                    fact_message=msg)
 
@@ -95,18 +93,18 @@ def test_create_user_with_empty_values(field, value, expected_message ,user_api:
 @pytest.mark.parametrize(
     'field, value, expected_message',
     [
-        ('login', 'asd_1', 'Invalid format of login')
+        ('login', 'asd_1', 'Логин может состоять только из латинских букв и цифр')
         
-        ,('first_name', 'string_1', 'Invalid format of first name')
+        ,('first_name', 'string_1', 'неверный формат имени')
         
-        ,('first_name', 'string_1', 'Invalid format of last name')
+        ,('first_name', 'string_1', 'неверный формат фамилии')
         
-        ,('middle_name', 'string_1', 'Invalid format of middle name')
+        ,('middle_name', 'string_1', 'неверный формат отчества')
         
-        ,('email', 'ASD', 'Invalid email format')
+        ,('email', 'ASD', 'Неверный вид почтового адреса')
         
-        ,('date_of_birth' , '2026-02-29', '???')
-        ,('date_of_birth' , '2026-06-31', '???')
+        ,('date_of_birth' , '2026-02-29', 'некорректные данные запроса')
+        ,('date_of_birth' , '2026-06-31', 'некорректные данные запроса')
     ],
 )
 def test_create_user_with_invalid_values(field, value, expected_message ,user_api:UserApi):
@@ -123,7 +121,7 @@ def test_create_user_with_invalid_values(field, value, expected_message ,user_ap
     error = api_result.response.json()["code"]
     msg = api_result.response.json()["message"]
     
-    assert_error_type(error_type=error,expected_error_type='ERROR')
+    assert_error_type(error_type=error,expected_error_type='VALIDATION_ERROR')
     assert_message(expected_message=expected_message,
                    fact_message=msg)
 

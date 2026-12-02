@@ -25,7 +25,7 @@ def test_delete_valid_user(create_user,user_api: UserApi):
     "user_id",
     [
         (-1),
-        (1000),
+        (1000000),
         ("123"),
     ]
 

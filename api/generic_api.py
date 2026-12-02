@@ -99,8 +99,9 @@ class GenericApi(Generic[T]):
             data=model
         )
         
-    def get_page(self, sub_endpoint: str, params: dict, list_key: str, inner_model: type) -> ApiResult[T]:
-        response = self.client.get(self.endpoint, sub_endpoint, params=params)
+    def get_page(self, sub_endpoint: str | None, params: dict, list_key: str, inner_model: type) -> ApiResult[T]:
+        url_parts = (sub_endpoint,)if sub_endpoint else ()
+        response = self.client.get(self.endpoint, *url_parts, params=params)
         model = None
         
         if 200<=response.status_code <300:

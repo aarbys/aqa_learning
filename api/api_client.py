@@ -35,7 +35,7 @@ class ApiClient:
         return response
     
     
-    def post(self, endpoint:str, *url_parts: str| int, data: dict) -> Response:
+    def post(self, endpoint:str, *url_parts: str| int, data: dict | None = None) -> Response:
         response = requests.post(
             self.build_url(endpoint, *url_parts),
             headers=self.headers,

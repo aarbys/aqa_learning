@@ -1,15 +1,26 @@
 from dataclasses import fields, is_dataclass
-
-
+from datetime import datetime
+from collections.abc import Collection
 from typing import TypeVar
 
 T = TypeVar("T")
 
+# Для времени
+def _compare_timestamps(expected: str, actual: str) -> bool:
+    try:
+        dt_expected = datetime.fromisoformat(expected)
+        dt_actual = datetime.fromisoformat(actual)
+        return abs((dt_expected - dt_actual).total_seconds()) < 0.001
+    except ValueError:
+        return False
+
+
 def assert_models_equal(model:T,
                         expected_model: T, 
-                        ignore_fields:set[str]|None = None) -> None:
+                        ignore_fields: Collection[str]|None = None,
+                        timestamp_fields: Collection[str] | None = None) -> None:
     ignore_fields = ignore_fields or set()
-    
+    timestamp_fields = timestamp_fields or set()
     
     assert is_dataclass(model), "Not a dataclass"
     
@@ -18,6 +29,9 @@ def assert_models_equal(model:T,
             continue
         expected = getattr(expected_model,field.name)
         actual = getattr(model,field.name)
+        if field.name in timestamp_fields and isinstance(expected, str) and isinstance(actual, str):
+            assert _compare_timestamps(expected=expected,actual=actual), f"Field: {field.name}\nexpected:{expected}\nactual{actual}"
+            continue
         assert expected == actual, f"Field: {field.name}\nexpected:{expected}\nactual{actual}"
 
 
@@ -47,12 +61,15 @@ def assert_model_list(api_result:list[T],
 
 
 def assert_valid_id(result_id) -> None:
-    assert isinstance(result_id, int)
-    assert result_id > 0
+    assert isinstance(result_id, int), "Id is not integer"
+    assert result_id > 0, "Id less or equal 0"
 
+def assert_correct_id(actual_id, expected_id):
+     assert expected_id in actual_id, \
+            f"Field: expected id not in actuals\nexpected: {expected_id}\nactual: {actual_id}"
 
 def assert_error_type(error_type,expected_error_type) -> None:
-    assert error_type.lower() == expected_error_type.lower()
+    assert error_type.lower() == expected_error_type.lower(), f"Wrong error type.\nexpected: {expected_error_type}\nActual: {error_type}"
     
     
     
@@ -65,7 +82,7 @@ def assert_is_not_none(data):
 
 def assert_message(expected_message, fact_message):
     assert expected_message.lower() == fact_message.lower(), \
-        f"Field: Response message\nexpected:{expected_message}\nactual{fact_message}"
+        f"Field: Response message\nexpected:{expected_message}\nactual: {fact_message}"
         
         
 def assert_size(actual_size, expected_size):
@@ -77,5 +94,11 @@ def assert_page(actual_page, expected_page):
             f"Field: Wrong page response\nexpected:{expected_page}\nactual: {actual_page}"
 
 def assert_is_empty(data):
-    assert getattr(data, "empty") is False, "Список учителей пуст"
+    assert getattr(data, "empty") is False, "Список пуст"
     
+    
+    
+def assert_field_equal(model, field_name: str, expected_value) -> None:
+    actual_value = getattr(model, field_name)
+    assert actual_value == expected_value, \
+        f"Field: {field_name}\nexpected: {expected_value}\nactual: {actual_value}"

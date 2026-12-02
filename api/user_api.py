@@ -40,7 +40,7 @@ class UserApi:
             )
         
         
-    def get_students(self, **kwargs) -> ApiResult[Page[TeacherDTO]]:
+    def get_students(self, **kwargs) -> ApiResult[Page[StudentDTO]]:
         query_params = {
             "page": 0,
             "size": 20,

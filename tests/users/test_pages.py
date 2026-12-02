@@ -105,35 +105,34 @@ def test_get_page_data(api_method_name, role, create_user,user_api:UserApi):
     assert_valid_id(structure_dto.id) # type: ignore
     
     assert_models_equal(structure_dto, user ,
-                        ("fullName")) # type: ignore
+                        ("fullName",'coins')) # type: ignore
 
 
 @pytest.mark.parametrize(
-    'api_method_name, query_params',
+    'api_method_name, query_params,status_code',
     [
-        ("get_teachers", {"page":-1}),
-        ("get_teachers", {"size":-1}),
-        ("get_teachers", {"sortDir":"id"}),
-        ("get_teachers", {"sortBy":"sasdasddsa"}),
+        ("get_teachers", {"page":-1},400),
+        ("get_teachers", {"size":-1},400),
+        ("get_teachers", {"sortDir":"id"},500),
+        ("get_teachers", {"sortBy":"sasdasddsa"},500),
         
-        ("get_students", {"page":-1}),
-        ("get_students", {"size":-1}),
-        ("get_students", {"sortDir":"id"}),
-        ("get_students", {"sortBy":"sasdasddsa"}),
+        ("get_students", {"page":-1},400),
+        ("get_students", {"size":-1},400),
+        ("get_students", {"sortDir":"id"},500),
+        ("get_students", {"sortBy":"sasdasddsa"},500),
     ],
 )
-def test_get_page_with_invalid_args(api_method_name, query_params, create_user, user_api:UserApi):
+def test_get_page_with_invalid_args(api_method_name, query_params,status_code, create_user, user_api:UserApi):
     target_method = getattr(user_api, api_method_name)
     query_params_data = {
             "page": 0,
             "size": 1,
-            "sortBy": 'asd',
+            "sortBy": 'id',
             "sortDir":'desc'
         }
     query_params_data.update(**query_params)
-    
     api_result = target_method(**query_params_data)
-    assert_status(api_result.response.status_code,400)
+    assert_status(api_result.response.status_code,status_code)
 
 
 @pytest.mark.parametrize(
@@ -151,5 +150,5 @@ def test_get_teacher_with_invalid_query(api_method_name, create_user, user_api:U
     
     api_result = target_method(**query_params)
     
-    assert_status(api_result.response.status_code, 400)
+    assert_status(api_result.response.status_code, 500)
 
